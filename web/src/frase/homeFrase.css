@@ -1,0 +1,29 @@
+/* Tokens locales del bloque frase (alineados a `Features/home-frase.md`). */
+.home-frase {
+  --frase-text: #3b3c48;
+  --frase-muted: #757575;
+  --frase-rule: #c4c4c4;
+}
+
+.home-frase-pad {
+  width: 100%;
+}
+
+.frase-chip-rotate {
+  transform-origin: center center;
+}
+
+.frase-chip--rotate-neg {
+  transform: rotate(-8deg);
+}
+
+.frase-chip--rotate-pos {
+  transform: rotate(8deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frase-chip--rotate-neg,
+  .frase-chip--rotate-pos {
+    transform: none;
+  }
+}

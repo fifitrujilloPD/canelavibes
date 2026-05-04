@@ -1,0 +1,63 @@
+/* Carrusel: cinta horizontal (marquee X) — bucle seamless vía duplicación + translateX(-50%) */
+
+[data-feature='home-hero-carousel'] {
+  --hero-speed: 14s;
+  /* Tramo opaco: black desde edge hasta (100% - edge). ~7% = sutil; 6%/94% más imperceptible; 10%/90% más legible. */
+  --hero-carousel-mask-edge: 7%;
+  /* Sin snapping ni “scroll reset”: solo transform animado */
+  scroll-snap-type: none;
+  overscroll-behavior-x: none;
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Máscara solo en el viewport del carrusel (no en ítems); sin overlays ni blur. */
+[data-feature='home-hero-carousel'].carousel-container {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black var(--hero-carousel-mask-edge),
+    black calc(100% - var(--hero-carousel-mask-edge)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black var(--hero-carousel-mask-edge),
+    black calc(100% - var(--hero-carousel-mask-edge)),
+    transparent 100%
+  );
+}
+
+@keyframes heroStripMarqueeX {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.hero-strip {
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+  scroll-snap-align: none;
+}
+
+/* Cinta en movimiento: velocidad constante (linear), sin pasos */
+.hero-strip--play {
+  animation-name: heroStripMarqueeX;
+  animation-duration: var(--hero-speed);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-direction: normal;
+  animation-fill-mode: none;
+  animation-play-state: running;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-strip--play {
+    animation: none;
+  }
+}

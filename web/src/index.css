@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist Variable", "Geist", system-ui, sans-serif;
+  /* Hasta licenciar Editor’s Note, Fraunces aproxima el display serif del mock Figma. */
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --font-mono: "Chivo Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply m-0 bg-white text-[#3b3c48] antialiased;
+    font-family: var(--font-sans);
+  }
+}
+
+@layer components {
+  /**
+   * Niebla inferior: degradado + backdrop blur; altura fija ~170px
+   * y máscara suave para que el blur no quede “cortado” arriba.
+   * Tonos alineados a tokens tipo Framer: ink / superficie / borde / muted.
+   */
+  .viewport-bottom-atmosphere {
+    /* Tokens estilo Framer (#1e1e1e, #eef0f6, #5a6271, #d0d8e4) → capas r g b */
+    --atmo-ink: 30 30 30;
+    --atmo-surface: 238 240 246;
+    --atmo-muted: 90 98 113;
+    --atmo-line: 208 216 228;
+
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 170px;
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 40;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 0;
+
+    background:
+      linear-gradient(
+        to top,
+        rgb(var(--atmo-ink) / 0.05) 0%,
+        rgb(var(--atmo-surface) / 0.18) 32%,
+        transparent 78%
+      ),
+      linear-gradient(
+        90deg,
+        rgb(var(--atmo-muted) / 0.08) 0%,
+        rgb(var(--atmo-line) / 0.12) 44%,
+        rgb(var(--atmo-surface) / 0.08) 70%,
+        transparent 100%
+      );
+
+    -webkit-backdrop-filter: blur(30px) saturate(1.06);
+    backdrop-filter: blur(30px) saturate(1.06);
+
+    -webkit-mask-image: linear-gradient(
+      to top,
+      #000 0%,
+      #000 8%,
+      rgba(0, 0, 0, 0.55) 36%,
+      rgba(0, 0, 0, 0.18) 62%,
+      rgba(0, 0, 0, 0.04) 84%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to top,
+      #000 0%,
+      #000 8%,
+      rgba(0, 0, 0, 0.55) 36%,
+      rgba(0, 0, 0, 0.18) 62%,
+      rgba(0, 0, 0, 0.04) 84%,
+      transparent 100%
+    );
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .viewport-bottom-atmosphere {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: linear-gradient(
+        to top,
+        rgb(var(--atmo-muted) / 0.06) 0%,
+        rgb(var(--atmo-surface) / 0.1) 40%,
+        transparent 100%
+      );
+    }
+  }
+}
