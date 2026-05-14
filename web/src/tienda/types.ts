@@ -26,6 +26,15 @@ export type Producto = {
   materiales: readonly MaterialSlug[]
   imagenSrc: string
   imagenAlt: string
+  /** Texto en ficha; si falta, `productoDetalleUtils.descripcionProducto`. */
+  descripcion?: string
+  /** Galería ficha (máx. 4 en UI). Si falta → solo `imagenSrc`. */
+  imagenes?: readonly string[]
+  cuidados?: string
+  tallas?: readonly string[]
+  sku?: string
+  /** MVP: false deshabilita “Añadir al carrito”. Por defecto disponible. */
+  disponible?: boolean
 }
 
 export type Categoria = {

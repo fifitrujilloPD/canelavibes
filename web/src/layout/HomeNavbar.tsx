@@ -1,35 +1,12 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useCarrito } from '../carrito/CarritoContext'
+import { CartIcon } from '../icons/CartIcon'
 import './homeNavbar.css'
 
 const navLinkClass = 'home-navbar__link'
 
 const MENU_BREAKPOINT_PX = 1024
-
-function CartIcon() {
-  return (
-    <svg
-      className="home-navbar__cart-svg"
-      width={20}
-      height={20}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
-    >
-      <circle cx="8" cy="21" r="1" fill="currentColor" />
-      <circle cx="19" cy="21" r="1" fill="currentColor" />
-      <path
-        d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
 
 function MenuIcon() {
   return (
@@ -48,6 +25,7 @@ function CloseMenuIcon() {
 }
 
 export function HomeNavbar() {
+  const { cantidadTotal } = useCarrito()
   const location = useLocation()
   const menuId = useId()
   const menuButtonId = `${menuId}-btn`
@@ -117,24 +95,27 @@ export function HomeNavbar() {
     >
       <div className="home-navbar__inner">
         <div className="home-navbar__group home-navbar__group--start">
-          <NavLink to="/tienda" className={navLinkClass}>
-            Productos
-          </NavLink>
-          <NavLink to="/coleccion/temporada" className={navLinkClass}>
-            Colección de temporada
-          </NavLink>
-        </div>
-
-        <div className="home-navbar__group home-navbar__group--center">
           <Link to="/" className="home-navbar__lockup" aria-label="Canela Vibes, ir al inicio">
             <span className="home-navbar__lockup-canela">Canela</span>
             <span className="home-navbar__lockup-vibes">vibes</span>
           </Link>
+          <NavLink to="/tienda" className={navLinkClass}>
+            Productos
+          </NavLink>
         </div>
 
         <div className="home-navbar__group home-navbar__group--end">
-          <NavLink to="/carrito" className="home-navbar__cart" aria-label="Carrito">
-            <CartIcon />
+          <NavLink
+            to="/carrito"
+            className="home-navbar__cart"
+            aria-label={
+              cantidadTotal > 0 ? `Carrito, ${cantidadTotal} artículos` : 'Carrito'
+            }
+          >
+            <CartIcon className="home-navbar__cart-svg" />
+            {cantidadTotal > 0 ? (
+              <span className="home-navbar__cart-badge">{cantidadTotal > 99 ? '99+' : cantidadTotal}</span>
+            ) : null}
           </NavLink>
           <NavLink to="/contacto" className="home-navbar__cta">
             Contáctanos
@@ -167,9 +148,6 @@ export function HomeNavbar() {
         <div className="home-navbar__sheet-panel">
           <NavLink to="/tienda" className="home-navbar__sheet-link" onClick={closeMenu}>
             Productos
-          </NavLink>
-          <NavLink to="/coleccion/temporada" className="home-navbar__sheet-link" onClick={closeMenu}>
-            Colección de temporada
           </NavLink>
           <NavLink to="/contacto" className="home-navbar__sheet-cta" onClick={closeMenu}>
             Contáctanos

@@ -63,7 +63,7 @@ Implementar la página **`/tienda`** con: **cabecera de tienda** + **búsqueda**
 - **Slugs** categoría: hoy alineados a `categoriasData.ts`; unificar con seed/API antes de producción.  
 - **Moneda** fijada a MXN (`Intl.NumberFormat('es-MX')`); confirmar locale único en MVP.  
 - **Búsqueda `q`:** filtra sobre dataset estático en cliente; al existir API debe pasarse al backend.  
-- **Ficha de producto** es stub (`MvpStubPage`) hasta cubrir RF-03 con feature/tarea propios.
+- **Ficha de producto:** sustituir stub por implementación según **`Features/tienda-producto-detalle.md`** y **`tasks/task-tienda-producto-detalle.md`** (`Spec/produtc.md` §15).
 
 ---
 

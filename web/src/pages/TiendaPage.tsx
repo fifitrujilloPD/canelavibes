@@ -66,7 +66,7 @@ export function TiendaPage() {
 
   return (
     <main className="tienda-page mx-auto box-border flex min-h-svh w-full min-w-0 max-w-[1920px] flex-col bg-white">
-      <TiendaHero qInicial={filtros.q} totalResultados={resultados.length} onBuscar={onBuscar} />
+      <TiendaHero qInicial={filtros.q} onBuscar={onBuscar} />
 
       <div className="tienda-page__body">
         <div className="tienda-page__layout">

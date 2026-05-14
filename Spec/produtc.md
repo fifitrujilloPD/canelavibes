@@ -2,8 +2,8 @@
 
 ## Proyecto: Canelavibes
 
-**Versión del documento:** 2.1  
-**Fecha:** 12 de mayo de 2026  
+**Versión del documento:** 2.5  
+**Fecha:** 14 de mayo de 2026  
 **Tipo de producto:** Sitio web e-commerce para marca de ropa en crochet
 
 ---
@@ -18,7 +18,7 @@ Este documento describe el diseño y los requisitos del producto digital **Canel
 
 Incluye la definición funcional del sitio público (vitrina + compra), secciones de marca y comunicación de novedades. No sustituye contratos legales, políticas de privacidad ni manuales de operación logística; esas piezas se referenciarán como entregables complementarios.
 
-Los contratos de producto de **navegación landing**, **hero (carrusel)** y **tienda / catálogo con filtros** viven en **§12**, **§13** y **§14** de este mismo documento (no hay archivos de spec de producto paralelos para esos módulos). Contratos técnicos transversales REST y base de datos siguen en **`Spec/api_spec.md`** y **`Spec/db_schema.md`**.
+Los contratos de producto de **navegación landing**, **hero (carrusel)**, **tienda / catálogo con filtros**, **ficha de detalle de producto** y **vista de carrito** viven en **§12**, **§13**, **§14**, **§15** y **§16** de este mismo documento (no hay archivos de spec de producto paralelos para esos módulos). Contratos técnicos transversales REST y base de datos siguen en **`Spec/api_spec.md`** y **`Spec/db_schema.md`**.
 
 ### 1.3 Definiciones
 
@@ -60,11 +60,11 @@ Canelavibes necesita un **sitio e-commerce** coherente con una marca artesanal y
 - **RF-01:** El sitio debe mostrar un listado de **categorías** de producto (ej.: tops, vestidos, accesorios, conjuntos; definición final según catálogo real).
 - **RF-02:** Debe existir una vista de **tienda / catálogo** (`/tienda`) que liste productos en **rejilla** con, como mínimo, **imagen, nombre y precio**, con **paginación** cuando el volumen lo requiera.
 - **RF-02b:** En la vista de tienda, el usuario puede **filtrar** el listado por: **categoría** (slug), **rango de precio** (mínimo y/o máximo, inclusivo), **material** (uno o varios; lógica **OR** entre materiales y **AND** con el resto de ejes) y **búsqueda por texto** (`q`, opcional, ver **§14**). Parámetros de URL, validaciones y modelo: **§14**; UI (cabecera, rejilla, recomendaciones): **`Features/tienda-catalogo-filtros.md`**.
-- **RF-03:** Cada producto tiene **ficha de detalle**: galería de imágenes, descripción, materiales o cuidados si aplica, tallas o medidas, disponibilidad y acción de compra (añadir al carrito / comprar).
+- **RF-03:** Cada producto tiene **ficha de detalle** en ruta canónica **`/producto/<slug>`** (contrato **`Spec/produtc.md` §15**; comportamiento **`Features/tienda-producto-detalle.md`**). Incluye: **migas de pan** (navegación jerárquica accesible); **galería** con **como máximo cuatro (4) fotos** visibles en vitrina (orden editorial); bloque de **características** (descripción, materiales, cuidados si aplica, tallas o medidas, disponibilidad); **añadir al carrito** (CTA primario coherente con **RF-04** y con la vista de revisión **`/carrito`** en **§16**); y, **debajo** de toda la información principal, sección **«Recomendados para ti»** con otros productos (excluyendo el actual), mismo criterio de tarjeta resumida que en **`Features/tienda-catalogo-filtros.md`** salvo que §15 indique variante mínima.
 
 ### 3.2 E-commerce (flujo de compra)
 
-- **RF-04:** Carrito de compras con posibilidad de modificar cantidades y eliminar ítems.
+- **RF-04:** Carrito de compras: **vista dedicada** en **`/carrito`** con estado vacío (CTA a **`/tienda`**), listado de líneas con **cantidades** editables o acciones de **eliminar** ítem, **campo de cupón de descuento** con acción de aplicar (**§16.2.3**), **total** (subtotal ítems menos descuento de cupón si aplica) y **CTA primario de pago**; contrato UI y reglas de cálculo en **`Spec/produtc.md` §16**; comportamiento en **`Features/carrito-vista.md`**. *(MVP frontend puede persistir solo en memoria hasta definir sesión/API — §16.)*
 - **RF-05:** Checkout con datos de envío y método de pago acorde a la región y proveedores elegidos (definición técnica en fase de implementación).
 - **RF-06:** Confirmación de pedido visible al usuario (pantalla y/o correo según integración).
 
@@ -128,9 +128,10 @@ Integraciones externas (pasarela de pago, email) se conectan desde el backend; e
 
 - **Categoría:** nombre, slug, descripción opcional, orden de visualización.
 - **Material (faceta de catálogo):** nombre visible, slug estable; asociación **N:M** con producto para filtros y ficha.
-- **Producto:** nombre, descripción, **precio** (unidad monetaria del storefront), **slug**, imágenes, categoría(s), **materiales** (vía entidad Material), stock o modo “bajo pedido”, atributos (talla, color).
+- **Producto:** nombre, descripción, **precio** (unidad monetaria del storefront), **slug**, **imágenes de galería** (en ficha pública se muestran **hasta 4** por decisión de producto §15; el modelo de datos puede permitir más para backoffice u otros canales), categoría(s), **materiales** (vía entidad Material), stock o modo “bajo pedido”, atributos (talla, color).
 - **Novedad:** título, fecha, cuerpo, imagen destacada, productos relacionados opcionales.
 - **Pedido** (post-MVP según prioridad): líneas de pedido, totales, estado, datos de envío.
+- **Carrito (sesión de compra, vista §16):** conjunto de **líneas**; cada línea referencia un **producto** (p. ej. `productoId` / `slug`), **cantidad** entera ≥ 1, **precio unitario** tomado al añadir (para coherencia con cambios de catálogo posteriores — **TODO negocio** si debe reajustarse siempre al precio vigente). **Cupón de descuento** opcional (código aplicado, descuento calculado según reglas de negocio/API). Total de la vista = subtotal ítems menos descuento del cupón (**§16.3**) hasta incorporar envío/impuestos en checkout.
 
 ---
 
@@ -138,7 +139,8 @@ Integraciones externas (pasarela de pago, email) se conectan desde el backend; e
 
 - **Home:** hero de marca, destacados de producto o categoría, acceso rápido a novedades; **navbar landing** (**§12**; `Features/home-navbar.md`, `tasks/task-home-navbar.md`). Detalle de la **cinta del hero** (lista `HERO_SLIDES`, fotos + vídeo, bucle duplicado, máscara lateral, 14s, marcos A/B, 180px): **§13**. Bloque **frase** (`Content`): `Features/home-frase.md` y chips en `public/frase/`. **Bloque editorial “Colección de temporada”** (entre frase y categorías, salvo que el feature indique otro orden): `Features/home-coleccion-temporada.md`. **Bloque categorías** (debajo de frase y del bloque editorial si ambos están activos): `Features/home-categorias-productos.md` y tarea `tasks/task-home-categorias-productos.md`.
 - **Tienda / catálogo:** listado en `/tienda` con cabecera de sección, búsqueda (`q`), filtros (**§14**), rejilla, paginación y carril **Recomendaciones para ti**; detalle UI en **`Features/tienda-catalogo-filtros.md`** y referencia `docs/references/tienda-catalogo-ui-ref.png`.
-- **Producto:** galería + información de compra clara.
+- **Producto (ficha):** **`/producto/<slug>`** — migas de pan, galería (máx. 4 fotos), características, CTA **Añadir al carrito**, bloque **Recomendados para ti** al pie (**§15**).
+- **Carrito:** **`/carrito`** — vacío con CTA a tienda; con ítems: listado, cantidades, **cupón**, total y botón **Pagar** (**§16**).
 - **La marca:** narrativa visual y textual breve y memorable.
 - **Novedades:** feed editorial limpio, compartible en redes.
 
@@ -177,6 +179,10 @@ Integraciones externas (pasarela de pago, email) se conectan desde el backend; e
 | 1.9 | 2026-05-12 | Tienda: **RF-02** ampliado a listado paginado; nuevo **RF-02b** (filtros categoría, precio, material); modelo §6.1 con **Material** y **precio/slug** en producto; §7 y §11 enlazan a **`Spec/tienda_catalogo.md`** y feature/tarea asociados. |
 | 2.0 | 2026-05-12 | **Unificación de specs de producto:** contenido de `Spec/tienda_catalogo.md` incorporado como **§14**; eliminados `Spec/home_hero_ui.md`, `Spec/home_landing_nav.md` y `Spec/tienda_catalogo.md` (todo el contrato de producto de vitrina vive en este documento **§12–§14**). Referencias internas y §11 actualizados. |
 | 2.1 | 2026-05-12 | **§14:** `q` opcional; bloque recomendaciones; cabecera tienda remitida a feature + PNG ref; **§14.4** impacto `web/` ampliado; **§7** tienda; **RF-02b** incluye búsqueda. |
+| 2.2 | 2026-05-14 | **§15** ficha de producto: migas, galería máx. 4, características, carrito, «Recomendados para ti»; **RF-03** y **§6.1 / §7** alineados; feature `Features/tienda-producto-detalle.md` y tarea `tasks/task-tienda-producto-detalle.md`. |
+| 2.3 | 2026-05-14 | **§15:** referencia visual `docs/references/tienda-producto-detalle-ui-ref.png` y remisión a mapeo en feature §4 + `architecture/system-design.md` §6. |
+| 2.4 | 2026-05-14 | **§16** vista de carrito (`/carrito`): vacío + CTA tienda, listado con cantidades, total, CTA **Pagar**; **RF-04** y **§6.1** ampliados; **§7** UX; `Features/carrito-vista.md`, `tasks/task-carrito-vista.md`. |
+| 2.5 | 2026-05-14 | **§16:** referencia visual `docs/references/carrito-vista-ui-ref.png`; bloque **cupón de descuento** (§16.2.3); total con descuento; **RF-04**; reglas §16.3; mapeo en `Features/carrito-vista.md` §4. |
 
 ---
 
@@ -184,7 +190,7 @@ Integraciones externas (pasarela de pago, email) se conectan desde el backend; e
 
 - **Features** (`Features/*.md`): comportamiento por pantalla / módulo.  
 - **Tasks** (`tasks/*.md`): entregables enlazados a feature y spec.  
-- **Contrato de producto (vitrina / tienda / home):** este documento **§12** (navbar landing), **§13** (hero carrusel), **§14** (tienda: listado, filtros, URL, API); tienda — feature `Features/tienda-catalogo-filtros.md`, tarea `tasks/task-tienda-catalogo-filtros.md`.  
+- **Contrato de producto (vitrina / tienda / home / carrito):** este documento **§12** (navbar landing), **§13** (hero carrusel), **§14** (tienda: listado, filtros, URL, API), **§15** (ficha de producto: migas, galería, características, añadir al carrito, recomendados), **§16** (vista carrito: vacío, líneas, **cupón**, total, pagar); tienda listado — `Features/tienda-catalogo-filtros.md`, `tasks/task-tienda-catalogo-filtros.md`; ficha — `Features/tienda-producto-detalle.md`, `tasks/task-tienda-producto-detalle.md`; carrito — `Features/carrito-vista.md`, `tasks/task-carrito-vista.md`.  
 - **Agente SDD:** para mantener alineados `Spec/`, `Features/` y `tasks/` en orden *spec → feature → task*, usar el perfil descrito en `agents/experto-sdd-especificaciones.md`.
 
 ---
@@ -207,7 +213,7 @@ La home de Canelavibes necesita una **barra de navegación persistente** con acc
 |----|-------------------------|-----|-------------------|--------|
 | `nav.productos` | Productos | Acceso al catálogo / tienda | `/tienda` | Alineado a enlaces provisionales de categorías (`/tienda?categoria=…`). |
 | `nav.coleccion-temporada` | Colección de temporada | Destacado temporada / editorial | `/coleccion/temporada` | Placeholder MVP; slug al confirmar con catálogo / OpenAPI. |
-| `nav.carrito` | Carrito | Vista de carrito | `/carrito` | Icono en barra; página puede ser placeholder hasta checkout. |
+| `nav.carrito` | Carrito | Vista de carrito | `/carrito` | Icono en barra; contrato de página en **§16** y `Features/carrito-vista.md` (stub permitido hasta implementar la tarea). |
 | `nav.contacto` | Contáctanos | Contacto o formulario | `/contacto` | CTA primario en barra; puede ser placeholder MVP; **no** `mailto:` como única solución sin criterio en feature. |
 | *(implícito)* | Inicio | Ir al inicio | `/` | **Lockup** central (marca), no ítem de texto en la izquierda. |
 
@@ -355,7 +361,7 @@ Los compradores deben poder **explorar el catálogo** en una vista dedicada (tie
 
 #### 14.2.2 Listado y orden por defecto
 
-- **Vista:** rejilla de **tarjetas de producto** con, como mínimo: **imagen principal**, **nombre**, **precio** (formato local), enlace a **ficha** (`/producto/<slug>` o ruta acordada en OpenAPI cuando exista). Detalle de layout (cabecera de tienda, barra de búsqueda, carril de recomendaciones) en **`Features/tienda-catalogo-filtros.md`** — sin contradecir filtros ni URL aquí definidos.
+- **Vista:** rejilla de **tarjetas de producto** con, como mínimo: **imagen principal**, **nombre**, **precio** (formato local), enlace a **ficha** (`/producto/<slug>` — contrato de la ficha en **§15**; ruta acordada en OpenAPI cuando exista). Detalle de layout (cabecera de tienda, barra de búsqueda, carril de recomendaciones) en **`Features/tienda-catalogo-filtros.md`** — sin contradecir filtros ni URL aquí definidos.
 - **Bloque “Recomendaciones para ti”:** carril horizontal de productos (misma tarjeta resumida que el grid), **debajo** del listado principal + paginación o en posición acordada en el feature; datos vía lista estática MVP, endpoint dedicado o mismos ítems con criterio editorial — **no** obligatorio para el contrato de query del listado principal; no añade parámetros de URL salvo decisión explícita posterior.
 - **Orden por defecto (MVP):** `relevancia` o `created_at desc` — **TODO producto:** cerrar con negocio antes de implementar API; hasta entonces el contrato OpenAPI debe nombrar el campo de orden explícito.
 - **Paginación (recomendada desde primera implementación API):** `page` (entero ≥ 1), `limit` (entero, p. ej. default 24, máximo acotado en servidor). Los filtros deben **persistir** al cambiar de página.
@@ -398,3 +404,147 @@ Los compradores deben poder **explorar el catálogo** en una vista dedicada (tie
 | 2026-05-12 | 1.0 | Creación en archivo autónomo `Spec/tienda_catalogo.md`: filtros categoría, precio_min/max, material (OR); combinación AND entre ejes; paginación. |
 | 2026-05-12 | 1.1 | Texto incorporado a este SDD como **§14**; archivo `Spec/tienda_catalogo.md` eliminado. |
 | 2026-05-12 | 1.2 | §14.2: `q` opcional; bloque recomendaciones; alineación con `Features/tienda-catalogo-filtros.md` (referente UI). |
+
+---
+
+## 15. Ficha de detalle de producto
+
+**Tipo:** contrato de producto + rutas (SPA) + alineación con carrito y catálogo.  
+**Ruta canónica:** **`/producto/<slug>`** (mismo patrón ya citado en **§14.2.2** para el enlace desde tarjetas de listado).  
+**Feature de comportamiento:** `Features/tienda-producto-detalle.md`.  
+**Referencia visual (solo composición / jerarquía):** `docs/references/tienda-producto-detalle-ui-ref.png` — mapeo obligatorio a tokens y tipografías en `architecture/system-design.md` (ver feature §4).
+
+### 15.1 Contexto
+
+Tras explorar el catálogo (**§14**), el comprador debe poder abrir la **ficha** de un artículo con información suficiente para decidir la compra, **navegación jerárquica clara** (migas de pan), **galería acotada** para no saturar la vista, **características** legibles, **añadir al carrito** sin ambigüedad y **descubrimiento** de otros productos al final de la página.
+
+### 15.2 Decisión / contrato
+
+#### 15.2.1 Migas de pan (breadcrumb)
+
+- **Ubicación:** parte superior del `main` de la ficha, **debajo** de la barra global fija (**§12**), con el mismo offset vertical que el resto de páginas con navbar fija (p. ej. `padding-top` coherente con tienda).
+- **Estructura mínima (MVP):** **Inicio** (`/`) → **Tienda** o **Productos** (`/tienda`, etiqueta alineada a **§12** / copy del feature) → **Nombre actual del producto** (texto plano del ítem, **sin** enlace en el último nivel).
+- **Semántica:** `<nav aria-label="Migas de pan">` con lista ordenada o enlaces separados de forma accesible; último ítem con `aria-current="page"` si el patrón de marcado lo permite.
+
+#### 15.2.2 Galería de fotos
+
+- **Máximo en vitrina:** **cuatro (4)** imágenes visibles por producto en esta vista.
+- **Comportamiento si hay menos de cuatro:** mostrar solo las URLs disponibles; placeholders solo si negocio lo aprueba (por defecto **no** inventar fotos).
+- **Comportamiento si el origen de datos tiene más de cuatro:** en MVP storefront se muestran **solo las cuatro primeras** según **orden estable** devuelto por API (p. ej. `sortOrder` ascendente) — documentar campo en OpenAPI al formalizar. **TODO negocio:** si en el futuro se requiere “ver todas” o lightbox con más de cuatro, ampliar §15 y el feature en el mismo cambio.
+
+#### 15.2.3 Características (bloque informativo)
+
+Debe incluirse, cuando existan datos, al menos:
+
+| Bloque | Contenido |
+|--------|-------------|
+| Identificación | **Nombre** del producto (también en `h1` o título principal de página) y **precio** (formato monetario del storefront, coherente con §14 / tienda). |
+| Descripción | Texto descriptivo (párrafo o corto). |
+| Materiales | Lista o texto asociado a la faceta **Material** (**§6.1**). |
+| Cuidados | Instrucciones de cuidado si existen en modelo de datos; si no hay dato, **omitir** la subsección (no texto genérico obligatorio en MVP). |
+| Tallas / medidas | Atributos de talla o tabla de medidas si aplican al tipo de prenda; si no hay dato, omitir. |
+| Disponibilidad | Estado legible (en stock, bajo pedido, agotado, etc.) alineado a reglas de inventario — **TODO API:** mapeo exacto de estados cuando exista backend. |
+
+#### 15.2.4 Añadir al carrito
+
+- **CTA primario** visible en la zona de compra (junto a precio / resumen), coherente con **RF-04**, **`Spec/produtc.md` §16** (vista `/carrito`) y el contexto de carrito del frontend (`CarritoContext` o sucesor documentado).
+- **Estados mínimos:** habilitado si el producto se puede añadir; deshabilitado o mensaje claro si **agotado** o no disponible según reglas de negocio.
+- **Cantidad (MVP):** por defecto **1** por clic salvo que un feature posterior defina selector de cantidad en ficha.
+
+#### 15.2.5 Sección «Recomendados para ti»
+
+- **Posición:** **al final** de la página, **después** del bloque principal (galería + características + CTA de carrito), en ancho completo del contenido.
+- **Contenido:** carril o rejilla de **otros** productos (misma **tarjeta resumida** que catálogo — **§14.2.2** y `Features/tienda-catalogo-filtros.md`), **excluyendo** el producto actual.
+- **Datos (MVP aceptable):** lista curada por slugs, primeros *N* del catálogo filtrado por categoría del actual, o endpoint dedicado — elegir una opción en la tarea e indicarlo en OpenAPI si aplica.
+
+### 15.3 Reglas
+
+1. **Slug:** la ficha responde solo a **`slug` válidos** conocidos del catálogo; slug desconocido → página **404** o vacío amigable con enlace a `/tienda` (criterio único en feature/tarea).
+2. **SEO y metadatos:** `title` y descripción deben incluir nombre del producto; **RNF-05** (datos estructurados) recomendado al implementar.
+3. **Accesibilidad:** galería con textos alternativos por imagen; foco visible en CTA y en controles de galería si existen (miniaturas / flechas).
+4. **Consistencia:** no contradecir precios ni slugs respecto al listado **§14** para el mismo origen de datos.
+
+### 15.4 Impacto
+
+| Área | Impacto |
+|------|---------|
+| `web/` | Ruta `/producto/:slug` sustituye o completa stub; página con migas, layout galería + panel de compra, bloque recomendados; composición inspirada en `docs/references/tienda-producto-detalle-ui-ref.png` sin contradecir **§12** ni system design. |
+| `Features/tienda-catalogo-filtros.md` | Enlaces desde tarjetas deben apuntar a ficha §15. |
+| Backend | `GET` producto por slug (detalle + imágenes ordenadas); opcional endpoint o agregación para recomendados. |
+| OpenAPI | DTO de detalle con hasta cuatro URLs de imagen en respuesta de storefront o convención de truncado documentada. |
+
+### 15.5 Cambios (historial de este apartado)
+
+| Fecha | Versión | Motivo |
+|-------|---------|--------|
+| 2026-05-14 | 1.1 | Referencia visual `docs/references/tienda-producto-detalle-ui-ref.png`; remisión a feature §4 (mapeo a `architecture/system-design.md`). |
+
+---
+
+## 16. Vista de carrito
+
+**Tipo:** contrato de producto + rutas (SPA) + reglas de negocio de sesión de compra.  
+**Ruta canónica:** **`/carrito`**.  
+**Feature de comportamiento:** `Features/carrito-vista.md`.  
+**Referencia visual (composición / jerarquía, no marca ni copy de terceros):** `docs/references/carrito-vista-ui-ref.png` — inspiración en **listado + columna de resumen** (cupón, totales, CTA); mapeo obligatorio a tokens y tipografías en `architecture/system-design.md` (ver feature §4).  
+**Relación:** complementa **RF-04** y el modelo conceptual de líneas en **§6.1**; enlazado desde **§12** (icono carrito navbar) y **§15.2.4** (añadir al carrito). El flujo posterior de **checkout** y **pago** sigue en **RF-05** / **RF-06** (fuera del alcance detallado de esta sección salvo el CTA “Pagar” como puerta de entrada).
+
+### 16.1 Contexto
+
+El comprador debe **revisar** lo añadido desde ficha o catálogo antes de pagar: ver **qué** productos hay, **cuántas unidades** por ítem, el **importe total** y disponer de una acción clara para **continuar al pago**. Si aún no hay nada en el carrito, la vista debe **orientar** hacia la tienda sin frustración.
+
+### 16.2 Decisión / contrato
+
+#### 16.2.1 Estado vacío (sin líneas)
+
+- **Condición:** `cantidadTotal === 0` o equivalente (ninguna línea en el estado de carrito).
+- **Contenido mínimo:** mensaje claro (p. ej. que el carrito está vacío) y **un CTA secundario o primario** cuyo destino sea **`/tienda`** (etiqueta orientada a la acción, p. ej. “Ir a comprar” o “Ver productos”).
+- **Accesibilidad:** título de página o `h1` coherente; el CTA debe ser focusable y tener texto descriptivo.
+
+#### 16.2.2 Estado con líneas (listado)
+
+- **Listado:** cada **línea** muestra al menos: **identificación del producto** (nombre y/o miniatura + enlace a **`/producto/<slug>`**), **precio unitario** (formato monetario del storefront, coherente con **§14** / ficha), **cantidad** actual de esa línea y **subtotal de línea** (`precio unitario × cantidad`).
+- **Cantidad:** entero **≥ 1**; el usuario debe poder **incrementar**, **decrementar** (mínimo 1; si decrece por debajo de 1, equivaler a **eliminar** la línea — ver reglas §16.3) o **eliminar** la línea explícitamente.
+- **Subtotal de ítems:** suma de los subtotales de línea **antes** de cupón; debe mostrarse en el resumen cuando haya más de un desglose (subtotal, descuento, total).
+- **Total a pagar (vista carrito, MVP):** `max(0, subtotal_ítems - descuento_por_cupón)` donde `descuento_por_cupón` es **0** si no hay cupón aplicado o inválido. **Envío, impuestos, propinas, créditos** y otros cargos quedan para **RF-05** salvo decisión explícita de ampliar §16 en el mismo cambio de spec.
+- **Precio congelado al añadir (MVP):** el **precio unitario** almacenado en la línea es el vigente en el momento de **añadir** (o de la última actualización acordada en implementación). **TODO negocio / API:** política si el precio del catálogo cambia antes del checkout (recalcular vs respetar precio en carrito).
+
+#### 16.2.3 Cupón de descuento
+
+- **Visibilidad:** solo en estado **con** al menos una línea (en vacío no se ofrece cupón).
+- **UI mínima:** campo de texto para **código** (o “código de cupón”) y control **Aplicar** (botón o `submit` de un pequeño formulario accesible con `label` asociado).
+- **Estados:** (a) sin cupón; (b) cupón **aplicado** válido — mostrar identificador del cupón y **monto o porcentaje** del descuento en el resumen; (c) cupón **rechazado** — mensaje claro (código inexistente, expirado, no acumulable, etc.); no borrar el carrito al fallar.
+- **Validación (MVP):** puede implementarse con **lista blanca en cliente** para demos o **endpoint** `POST /carritos/.../cupon` cuando exista API; la **fuente de verdad** del descuento en producción debe ser **servidor** (**TODO OpenAPI**).
+- **Reglas de acumulación:** **TODO negocio:** un solo cupón por carrito vs múltiples; compatibilidad con promociones automáticas — hasta decidirse, documentar el criterio en OpenAPI y reflejarlo en UI.
+
+#### 16.2.4 CTA primario «Pagar»
+
+- **Visibilidad:** solo en estado **con** al menos una línea (si no hay líneas, no sustituye al CTA de ir a la tienda del vacío).
+- **Rol:** acción **primaria** de la vista (misma familia visual que otros CTAs de compra — `architecture/system-design.md` §6).
+- **Destino (MVP):** hasta existir **RF-05** checkout real, puede resolverse a **ruta placeholder** (`/checkout` o equivalente documentado en tarea) o **deshabilitado** con mensaje “Próximamente”, siempre que el criterio quede explícito en `Features/carrito-vista.md` y la tarea. **No** confundir con el CTA “Ir a comprar” del vacío (destino **`/tienda`**).
+
+### 16.3 Reglas de negocio
+
+1. **Unicidad de línea por producto (MVP):** un mismo `productoId` (o `slug` estable) genera **una sola línea**; repetir “añadir al carrito” **incrementa** la cantidad de esa línea (coherente con comportamiento típico ya descrito en **§15.2.4**).
+2. **Subtotal y total con cupón:** `subtotal_ítems = Σ (precio_unitario_i × cantidad_i)`. Si hay cupón aplicado válido con descuento `D`, `total_vista = max(0, subtotal_ítems - D)` hasta que **RF-05** incorpore envío/impuestos.
+3. **Cupón:** como máximo **un** cupón aplicado al carrito en MVP salvo decisión contraria en OpenAPI; el usuario puede **quitar** el cupón aplicado para volver al total sin descuento.
+4. **Carrito vacío tras eliminar última línea:** la UI debe pasar al **estado vacío** (§16.2.1) sin recargar manualmente la aplicación; cualquier cupón aplicado se **limpia** o se invalida (criterio único en feature).
+5. **Persistencia (MVP):** aceptable estado solo en **memoria** (pérdida al refrescar) hasta definir **sesión**, **localStorage** o **API** — documentar decisión en tarea y OpenAPI cuando aplique.
+6. **Stock / disponibilidad:** **TODO API:** si el backend expone disponibilidad, la vista puede advertir o bloquear “Pagar”; hasta entonces el storefront puede confiar en datos estáticos o omitir validación en carrito.
+
+### 16.4 Impacto
+
+| Área | Impacto |
+|------|---------|
+| `web/` | Ruta **`/carrito`**: reemplazar stub por vista según §16; estado global de carrito (`CarritoContext` o sucesor) debe exponer **líneas**, **mutación de cantidades**, **eliminar**, **agregar**, **subtotal ítems**, **cupón aplicado / descuento**, **total a pagar** (tras cupón) y acciones **aplicar / quitar cupón**. |
+| `Features/home-navbar.md` | Icono carrito enlaza a **`/carrito`**; badge de conteo opcional cuando el estado lo permita (**TODO** en feature navbar si se prioriza). |
+| `Features/tienda-catalogo-filtros.md` / **§14** | Tarjetas que añaden al carrito alimentan el mismo estado que consume §16. |
+| Backend / OpenAPI | Futuro: `GET/PATCH` carrito; **validación de cupón** y recálculo de totales en servidor; checkout — **RF-05**. |
+| `Spec/db_schema.md` | **Cupón** / campaña: entidad o tabla de códigos, vigencias y reglas de descuento (porcentaje o monto); relación con carrito o pedido según modelo elegido. |
+
+### 16.5 Cambios (historial de este apartado)
+
+| Fecha | Versión | Motivo |
+|-------|---------|--------|
+| 2026-05-14 | 1.0 | Creación §16: vacío + CTA `/tienda`, listado con cantidades y subtotales, total, CTA **Pagar**; reglas de línea única y total; impacto `web/` y docs relacionados. |
+| 2026-05-14 | 1.1 | **§16.2.3** cupón de descuento (campo + aplicar, estados, validación); subtotal/total con descuento; referencia `docs/references/carrito-vista-ui-ref.png`; reglas §16.3 ampliadas; impacto OpenAPI / `db_schema`. |

@@ -9,7 +9,7 @@ Barra de **navegación principal** en la landing con **Productos**, **Colección
 ## Alcance / fuera de alcance
 
 - **En alcance:** componente de navbar reutilizable en la home; enlaces según tabla del spec; lockup central clicable a `/`; estados hover/focus; layout responsive que no rompa accesibilidad; convivencia con el bloque hero (espacio superior).
-- **En alcance (MVP):** rutas `/tienda`, `/coleccion/temporada`, `/carrito` y `/contacto` pueden resolverse a **páginas placeholder** mientras no existan vistas definitivas (copy mínimo acordado).
+- **En alcance (MVP):** rutas `/tienda`, `/coleccion/temporada` y `/contacto` pueden resolverse a **páginas placeholder** mientras no existan vistas definitivas. La ruta **`/carrito`** sigue el contrato **`Spec/produtc.md` §16** y **`Features/carrito-vista.md`** (implementación: `tasks/task-carrito-vista.md`); hasta completarla puede mostrarse stub acordado.
 - **Fuera de alcance (MVP):** badge con número de ítems del carrito desde API; mega-menús; internacionalización de labels; sustitución del lockup por asset gráfico sin tarea de diseño explícita.
 - **Fuera de alcance:** enlaces a **La marca** y **Novedades** (siguen en visión `Spec/produtc.md` RF-11 ampliado; no forman parte de esta barra MVP salvo decisión de producto posterior).
 

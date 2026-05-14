@@ -44,7 +44,11 @@ export const PRODUCTOS: readonly Producto[] = [
     precio: 590,
     materiales: ['algodon', 'hilo-natural'],
     imagenSrc: IMG_TEJIDO,
-    imagenAlt: '',
+    imagenAlt: 'Top cropped Cala en tejido de crochet con rayas',
+    sku: 'CV-TOP-CALA-001',
+    descripcion:
+      'Top corto con calce cómodo y acabado manual. Ideal para días cálidos; combina textura de punto con silueta limpia.',
+    imagenes: [IMG_TEJIDO, IMG_HILOS, IMG_RETRATO, IMG_DETALLE],
   },
   {
     id: 'p-002',
@@ -54,7 +58,8 @@ export const PRODUCTOS: readonly Producto[] = [
     precio: 1290,
     materiales: ['lana-merino'],
     imagenSrc: IMG_BUFANDA,
-    imagenAlt: '',
+    imagenAlt: 'Saco abierto Luna en lana merino color ochre',
+    imagenes: [IMG_BUFANDA, IMG_HILOS, IMG_EXTERIOR],
   },
   {
     id: 'p-003',
@@ -84,7 +89,11 @@ export const PRODUCTOS: readonly Producto[] = [
     precio: 1890,
     materiales: ['lino', 'algodon'],
     imagenSrc: IMG_RETRATO,
-    imagenAlt: '',
+    imagenAlt: 'Vestido largo Ribera en encuadre retrato',
+    descripcion:
+      'Vestido largo con caída suave, mezcla de lino y algodón para un tacto fresco. Silueta alargada pensada para eventos informales y atardeceres al aire libre.',
+    imagenes: [IMG_RETRATO, IMG_EXTERIOR, IMG_GRUPO, IMG_DETALLE],
+    cuidados: 'Lavar a mano en agua fría. Secar en plano, no retorcer. Planchar con paño protector a temperatura media.',
   },
   {
     id: 'p-006',
@@ -134,7 +143,8 @@ export const PRODUCTOS: readonly Producto[] = [
     precio: 490,
     materiales: ['lana-merino'],
     imagenSrc: IMG_BUFANDA,
-    imagenAlt: '',
+    imagenAlt: 'Bufanda Ochre en punto bobo lana merino',
+    tallas: ['Única'],
   },
   {
     id: 'p-011',
@@ -154,7 +164,8 @@ export const PRODUCTOS: readonly Producto[] = [
     precio: 290,
     materiales: ['lurex-metalico'],
     imagenSrc: IMG_DETALLE,
-    imagenAlt: '',
+    imagenAlt: 'Pañuelo Lurex con brillo metálico',
+    disponible: false,
   },
   {
     id: 'p-013',

@@ -1,7 +1,7 @@
 # Feature: Tienda — catálogo con filtros
 
 **Página:** **Tienda / Productos** (`/tienda`).  
-**Contrato de datos y URL:** `Spec/produtc.md` **§14** (incluye `categoria`, `precio_min` / `precio_max`, `material`, `q` opcional, paginación).  
+**Contrato de datos y URL:** `Spec/produtc.md` **§14** (incluye `categoria`, `precio_min` / `precio_max`, `material`, `q` opcional, paginación). Enlace desde cada tarjeta a la ficha: **`/producto/<slug>`** — contrato **`Spec/produtc.md` §15** y UI **`Features/tienda-producto-detalle.md`**. Las acciones **Añadir al carrito** en tarjeta alimentan el mismo estado que la vista **`/carrito`** (**`Spec/produtc.md` §16**, **`Features/carrito-vista.md`**).  
 **Contexto producto:** `Spec/produtc.md` §3.1, §6.1, §7.  
 **System design (obligatorio):** `architecture/system-design.md` — tipografía, color, forma de cards, motion y alineación de **catálogo** (rejilla estable, sin asimetría tipo collage en el grid principal).
 

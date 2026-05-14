@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 
 type Props = {
   qInicial: string
-  totalResultados: number
   onBuscar: (q: string) => void
 }
 
@@ -11,7 +10,7 @@ type Props = {
  * (`Features/tienda-catalogo-filtros.md` §3–§4; ref `docs/references/tienda-catalogo-ui-ref.png`).
  * Tipografía: Editor's Note / `var(--font-serif)` en titular; Geist en cuerpo.
  */
-export function TiendaHero({ qInicial, totalResultados, onBuscar }: Props) {
+export function TiendaHero({ qInicial, onBuscar }: Props) {
   const [valor, setValor] = useState(qInicial)
   const [qInicialPrev, setQInicialPrev] = useState(qInicial)
   if (qInicial !== qInicialPrev) {
@@ -54,12 +53,6 @@ export function TiendaHero({ qInicial, totalResultados, onBuscar }: Props) {
             Buscar
           </button>
         </form>
-
-        <p className="tienda-hero__count" aria-live="polite">
-          {totalResultados === 1
-            ? '1 producto disponible'
-            : `${totalResultados} productos disponibles`}
-        </p>
       </div>
     </section>
   )
