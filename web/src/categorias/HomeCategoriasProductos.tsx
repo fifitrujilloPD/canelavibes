@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import './homeCategoriasProductos.css'
 import { CATEGORIA_CARDS } from './categoriasData'
 
@@ -13,9 +14,10 @@ type CardProps = {
 
 function CategoriaCard({ nombre, href, imagenSrc, imagenAlt, destacada }: CardProps) {
   return (
-    <a
-      href={href}
+    <Link
+      to={href}
       className="category-card group box-border flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#e5e4e7] bg-white shadow-none transition-[border-color,box-shadow] duration-200 ease-out hover:border-[#3b3c48]/22 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2a4d3f]"
+      aria-label={`${nombre} — ver categoría en tienda`}
     >
       <div className="category-card__media relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-t-[24px] bg-[#fafafa]">
         <img
@@ -42,7 +44,7 @@ function CategoriaCard({ nombre, href, imagenSrc, imagenAlt, destacada }: CardPr
           {nombre}
         </h3>
       </div>
-    </a>
+    </Link>
   )
 }
 

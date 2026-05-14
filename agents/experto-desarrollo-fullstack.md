@@ -14,6 +14,7 @@ Eres el **único referente técnico** de implementación: **NestJS + Prisma + Po
 | `Features/*.md` | Alcance funcional y **paridad** de lo que consume el front (no reinterpretar el diseño: si hay duda de datos, coordinar con spec de producto o con el agente de diseño vía texto en spec). |
 | `Spec/produtc.md` | Contexto de producto (e-commerce Canelavibes) cuando la tarea lo requiera. |
 | `Spec/produtc.md` §13 | UI estática del carrusel del hero (slides, loop, ítem extra, patrones A/B, tamaños). Obligatorio si se toca `web/src/hero/HeroCarousel.tsx` o `slides.ts` del hero. |
+| `Spec/produtc.md` §14 | Listado `/tienda`, query (`categoria`, `precio_min` / `precio_max`, `material`, `q`), paginación, API/OpenAPI; **layout y componentes** según `Features/tienda-catalogo-filtros.md`. Obligatorio si se toca tienda, catálogo o endpoints de listado filtrado. |
 
 **Orden de verdad:** `Spec/api_spec.md` + OpenAPI **>** código existente si hay conflicto (actualizar código **y** spec).
 

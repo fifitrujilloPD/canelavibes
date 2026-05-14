@@ -80,7 +80,7 @@
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
-  color: var(--coleccion-ink);
+  color: rgba(59, 60, 72, 1);
 }
 
 @media (min-width: 900px) {

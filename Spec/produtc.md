@@ -2,8 +2,8 @@
 
 ## Proyecto: Canelavibes
 
-**Versión del documento:** 1.8  
-**Fecha:** 4 de mayo de 2026  
+**Versión del documento:** 2.1  
+**Fecha:** 12 de mayo de 2026  
 **Tipo de producto:** Sitio web e-commerce para marca de ropa en crochet
 
 ---
@@ -17,6 +17,8 @@ Este documento describe el diseño y los requisitos del producto digital **Canel
 ### 1.2 Alcance
 
 Incluye la definición funcional del sitio público (vitrina + compra), secciones de marca y comunicación de novedades. No sustituye contratos legales, políticas de privacidad ni manuales de operación logística; esas piezas se referenciarán como entregables complementarios.
+
+Los contratos de producto de **navegación landing**, **hero (carrusel)** y **tienda / catálogo con filtros** viven en **§12**, **§13** y **§14** de este mismo documento (no hay archivos de spec de producto paralelos para esos módulos). Contratos técnicos transversales REST y base de datos siguen en **`Spec/api_spec.md`** y **`Spec/db_schema.md`**.
 
 ### 1.3 Definiciones
 
@@ -56,7 +58,8 @@ Canelavibes necesita un **sitio e-commerce** coherente con una marca artesanal y
 ### 3.1 Catálogo y categorías
 
 - **RF-01:** El sitio debe mostrar un listado de **categorías** de producto (ej.: tops, vestidos, accesorios, conjuntos; definición final según catálogo real).
-- **RF-02:** Al seleccionar una categoría, se muestran los productos asociados con imagen, nombre y precio (mínimo).
+- **RF-02:** Debe existir una vista de **tienda / catálogo** (`/tienda`) que liste productos en **rejilla** con, como mínimo, **imagen, nombre y precio**, con **paginación** cuando el volumen lo requiera.
+- **RF-02b:** En la vista de tienda, el usuario puede **filtrar** el listado por: **categoría** (slug), **rango de precio** (mínimo y/o máximo, inclusivo), **material** (uno o varios; lógica **OR** entre materiales y **AND** con el resto de ejes) y **búsqueda por texto** (`q`, opcional, ver **§14**). Parámetros de URL, validaciones y modelo: **§14**; UI (cabecera, rejilla, recomendaciones): **`Features/tienda-catalogo-filtros.md`**.
 - **RF-03:** Cada producto tiene **ficha de detalle**: galería de imágenes, descripción, materiales o cuidados si aplica, tallas o medidas, disponibilidad y acción de compra (añadir al carrito / comprar).
 
 ### 3.2 E-commerce (flujo de compra)
@@ -77,7 +80,7 @@ Canelavibes necesita un **sitio e-commerce** coherente con una marca artesanal y
 
 ### 3.5 Navegación y piezas transversales
 
-- **RF-11:** Navegación principal del sitio. **Landing (MVP):** barra superior de la home con **Home**, **Productos** (tienda), **Carrito**, **Contáctanos** y **lockup de marca centrado** (texto “Canela” + “vibes” hasta logo gráfico); contrato de rutas, orden y accesibilidad en **§12** (puntero histórico: `Spec/home_landing_nav.md`), comportamiento en **`Features/home-navbar.md`**. **Visión ampliada:** el menú global puede incluir además La marca, Novedades y variantes de “Tienda” sin romper las rutas canónicas ya fijadas para la barra landing.
+- **RF-11:** Navegación principal del sitio. **Landing (MVP):** barra superior de la home con **Home**, **Productos** (tienda), **Carrito**, **Contáctanos** y **lockup de marca centrado** (texto “Canela” + “vibes” hasta logo gráfico); contrato de rutas, orden y accesibilidad en **§12**; comportamiento en **`Features/home-navbar.md`**. **Visión ampliada:** el menú global puede incluir además La marca, Novedades y variantes de “Tienda” sin romper las rutas canónicas ya fijadas para la barra landing.
 - **RF-12:** Pie de página con enlaces a políticas (envíos, devoluciones, privacidad) y redes sociales cuando existan.
 
 ---
@@ -124,7 +127,8 @@ Integraciones externas (pasarela de pago, email) se conectan desde el backend; e
 ### 6.1 Entidades principales
 
 - **Categoría:** nombre, slug, descripción opcional, orden de visualización.
-- **Producto:** nombre, descripción, precio, imágenes, categoría(s), stock o modo “bajo pedido”, atributos (talla, color).
+- **Material (faceta de catálogo):** nombre visible, slug estable; asociación **N:M** con producto para filtros y ficha.
+- **Producto:** nombre, descripción, **precio** (unidad monetaria del storefront), **slug**, imágenes, categoría(s), **materiales** (vía entidad Material), stock o modo “bajo pedido”, atributos (talla, color).
 - **Novedad:** título, fecha, cuerpo, imagen destacada, productos relacionados opcionales.
 - **Pedido** (post-MVP según prioridad): líneas de pedido, totales, estado, datos de envío.
 
@@ -132,8 +136,8 @@ Integraciones externas (pasarela de pago, email) se conectan desde el backend; e
 
 ## 7. Experiencia de usuario (resumen)
 
-- **Home:** hero de marca, destacados de producto o categoría, acceso rápido a novedades; **navbar landing** (**§12**; `Features/home-navbar.md`, `tasks/task-home-navbar.md`). Detalle de la **cinta del hero** (lista `HERO_SLIDES`, fotos + vídeo, bucle duplicado, máscara lateral, 14s, marcos A/B, 180px): **§13** (puntero histórico: `Spec/home_hero_ui.md`). Bloque **frase** (`Content`): `Features/home-frase.md` y chips en `public/frase/`. **Bloque editorial “Colección de temporada”** (entre frase y categorías, salvo que el feature indique otro orden): `Features/home-coleccion-temporada.md`. **Bloque categorías** (debajo de frase y del bloque editorial si ambos están activos): `Features/home-categorias-productos.md` y tarea `tasks/task-home-categorias-productos.md`.
-- **Tienda / Categorías:** rejilla de productos con filtros mínimos por categoría.
+- **Home:** hero de marca, destacados de producto o categoría, acceso rápido a novedades; **navbar landing** (**§12**; `Features/home-navbar.md`, `tasks/task-home-navbar.md`). Detalle de la **cinta del hero** (lista `HERO_SLIDES`, fotos + vídeo, bucle duplicado, máscara lateral, 14s, marcos A/B, 180px): **§13**. Bloque **frase** (`Content`): `Features/home-frase.md` y chips en `public/frase/`. **Bloque editorial “Colección de temporada”** (entre frase y categorías, salvo que el feature indique otro orden): `Features/home-coleccion-temporada.md`. **Bloque categorías** (debajo de frase y del bloque editorial si ambos están activos): `Features/home-categorias-productos.md` y tarea `tasks/task-home-categorias-productos.md`.
+- **Tienda / catálogo:** listado en `/tienda` con cabecera de sección, búsqueda (`q`), filtros (**§14**), rejilla, paginación y carril **Recomendaciones para ti**; detalle UI en **`Features/tienda-catalogo-filtros.md`** y referencia `docs/references/tienda-catalogo-ui-ref.png`.
 - **Producto:** galería + información de compra clara.
 - **La marca:** narrativa visual y textual breve y memorable.
 - **Novedades:** feed editorial limpio, compartible en redes.
@@ -170,6 +174,9 @@ Integraciones externas (pasarela de pago, email) se conectan desde el backend; e
 | 1.6 | 2026-04-23 | RF-11 y §7 UX: navbar landing MVP (`Spec/home_landing_nav.md`, `Features/home-navbar.md`, `tasks/task-home-navbar.md`). |
 | 1.7 | 2026-04-23 | Home: bloque editorial **Colección de temporada** en landing — `Features/home-coleccion-temporada.md`; §7 UX actualizado (orden respecto a frase y categorías). |
 | 1.8 | 2026-05-04 | Navegación landing y contrato UI del hero integrados en **§12** y **§13**; `Spec/home_landing_nav.md` y `Spec/home_hero_ui.md` quedan como punteros al mismo contenido. |
+| 1.9 | 2026-05-12 | Tienda: **RF-02** ampliado a listado paginado; nuevo **RF-02b** (filtros categoría, precio, material); modelo §6.1 con **Material** y **precio/slug** en producto; §7 y §11 enlazan a **`Spec/tienda_catalogo.md`** y feature/tarea asociados. |
+| 2.0 | 2026-05-12 | **Unificación de specs de producto:** contenido de `Spec/tienda_catalogo.md` incorporado como **§14**; eliminados `Spec/home_hero_ui.md`, `Spec/home_landing_nav.md` y `Spec/tienda_catalogo.md` (todo el contrato de producto de vitrina vive en este documento **§12–§14**). Referencias internas y §11 actualizados. |
+| 2.1 | 2026-05-12 | **§14:** `q` opcional; bloque recomendaciones; cabecera tienda remitida a feature + PNG ref; **§14.4** impacto `web/` ampliado; **§7** tienda; **RF-02b** incluye búsqueda. |
 
 ---
 
@@ -177,7 +184,7 @@ Integraciones externas (pasarela de pago, email) se conectan desde el backend; e
 
 - **Features** (`Features/*.md`): comportamiento por pantalla / módulo.  
 - **Tasks** (`tasks/*.md`): entregables enlazados a feature y spec.  
-- **Contrato de producto / UI home (landing):** **§12** (navbar) y **§13** (hero carrusel); enlaces históricos `Spec/home_landing_nav.md`, `Spec/home_hero_ui.md`.  
+- **Contrato de producto (vitrina / tienda / home):** este documento **§12** (navbar landing), **§13** (hero carrusel), **§14** (tienda: listado, filtros, URL, API); tienda — feature `Features/tienda-catalogo-filtros.md`, tarea `tasks/task-tienda-catalogo-filtros.md`.  
 - **Agente SDD:** para mantener alineados `Spec/`, `Features/` y `tasks/` en orden *spec → feature → task*, usar el perfil descrito en `agents/experto-sdd-especificaciones.md`.
 
 ---
@@ -264,6 +271,7 @@ El orden de **tabulación** debe seguir el orden visual (izquierda → derecha) 
 | 2026-04-23 | 1.1 | Barra **fixed** top; altura **80px**; fondo **blanco 70%** + **backdrop blur 10px**; ítems **12px** sans; tokens de color tomados de export Framer mapeados a nombres semánticos. |
 | 2026-04-23 | 1.2 | Grupo izquierdo: **Productos** + **Colección de temporada** (`/coleccion/temporada`); inicio solo vía lockup; carrito como icono y contacto como CTA en §12.2.1 / §12.2.3. |
 | 2026-05-04 | 1.3 | Texto incorporado a este SDD como §12; archivo `Spec/home_landing_nav.md` pasa a puntero. |
+| 2026-05-12 | 1.4 | Eliminado `Spec/home_landing_nav.md`; navbar landing solo en este SDD **§12**. |
 
 ---
 
@@ -318,3 +326,75 @@ El bloque Hero de la home presenta marca + copy y una **cinta horizontal** (`Her
 | 2026-04-23 | Retirada foto editorial `slide-01-model-editorial` del carrusel. |
 | 2026-04-23 | **Sincronización SDD:** spec reescrito para reflejar 10 slides, máscara en `carousel-container`, 14s, fotos+vídeos, sin ítem «Detalle» extra, `aria-label` actualizado. |
 | 2026-05-04 | Texto incorporado a este SDD como §13; archivo `Spec/home_hero_ui.md` pasa a puntero. |
+| 2026-05-12 | Eliminado `Spec/home_hero_ui.md`; contrato del hero solo en este SDD **§13**. |
+
+---
+
+## 14. Tienda — listado de catálogo y filtros
+
+**Tipo:** contrato de producto + datos + URL (SPA) + alineación API.  
+**Ruta canónica de listado:** `/tienda` (coherente con **§12** y `Features/home-navbar.md`).  
+**Feature de comportamiento:** `Features/tienda-catalogo-filtros.md`.
+
+### 14.1 Contexto
+
+Los compradores deben poder **explorar el catálogo** en una vista dedicada (tienda) con **listado en rejilla** y **filtros** que reduzcan el conjunto visible sin perder trazabilidad (URL compartible, recarga, atrás del navegador). Los enlaces desde la home (`Features/home-categorias-productos.md`) ya apuntan provisionalmente a `/tienda?categoria=<slug>`; este apartado fija **nombres de parámetros**, **semántica de combinación** y **requisitos de datos** para categoría, rango de precio y material.
+
+### 14.2 Decisión / contrato
+
+#### 14.2.1 Filtros soportados (MVP de especificación)
+
+| Filtro | Parámetro(es) de query | Tipo | Semántica |
+|--------|-------------------------|------|------------|
+| **Categoría** | `categoria` | string (slug) | Una categoría activa por vez en MVP; valor vacío o ausente = “todas las categorías”. Slugs alineados a los de la home cuando aplique (`tops-y-sacos`, `vestidos`, `accesorios`, `vestidos-de-bano`, `coleccion-temporada`, etc.); lista canónica la define el backend / seed. |
+| **Precio (rango)** | `precio_min`, `precio_max` | número decimal | Límites en **unidad monetaria del storefront** (p. ej. MXN), **inclusive** en ambos extremos cuando ambos están presentes. Si solo `precio_min`: desde ese valor en adelante. Si solo `precio_max`: hasta ese valor. Si ambos omitidos: sin filtro de precio. **Validación:** `precio_min <= precio_max` cuando ambos existen; si no cumple, el cliente puede corregir intercambiando o ignorar el filtro inválido documentando el criterio en OpenAPI. |
+| **Material** | `material` | string (slug), **repetible** | Un producto puede tener varios materiales en ficha; en URL, **varios valores** = repetir el parámetro: `?material=algodon&material=hilo-mezcla`. Semántica: **OR** dentro del eje material (el producto coincide si tiene **al menos uno** de los materiales indicados). Sin `material`: no filtrar por material. |
+| **Búsqueda por texto** | `q` | string (opcional) | Coincidencia por **nombre** (y opcionalmente descripción corta) del producto, normalizada en servidor; **AND** con el resto de filtros. Si está vacío o ausente, no aplica. **MVP:** puede implementarse solo en cliente sobre el page actual hasta existir endpoint; al formalizar API, documentar en OpenAPI. |
+
+**Combinación entre ejes:** **AND** entre categoría, rango de precio, texto `q` (si aplica) y conjunto de materiales (el producto debe cumplir categoría —si aplica— **y** rango de precio **y** la condición OR de materiales si hay alguno seleccionado).
+
+#### 14.2.2 Listado y orden por defecto
+
+- **Vista:** rejilla de **tarjetas de producto** con, como mínimo: **imagen principal**, **nombre**, **precio** (formato local), enlace a **ficha** (`/producto/<slug>` o ruta acordada en OpenAPI cuando exista). Detalle de layout (cabecera de tienda, barra de búsqueda, carril de recomendaciones) en **`Features/tienda-catalogo-filtros.md`** — sin contradecir filtros ni URL aquí definidos.
+- **Bloque “Recomendaciones para ti”:** carril horizontal de productos (misma tarjeta resumida que el grid), **debajo** del listado principal + paginación o en posición acordada en el feature; datos vía lista estática MVP, endpoint dedicado o mismos ítems con criterio editorial — **no** obligatorio para el contrato de query del listado principal; no añade parámetros de URL salvo decisión explícita posterior.
+- **Orden por defecto (MVP):** `relevancia` o `created_at desc` — **TODO producto:** cerrar con negocio antes de implementar API; hasta entonces el contrato OpenAPI debe nombrar el campo de orden explícito.
+- **Paginación (recomendada desde primera implementación API):** `page` (entero ≥ 1), `limit` (entero, p. ej. default 24, máximo acotado en servidor). Los filtros deben **persistir** al cambiar de página.
+
+#### 14.2.3 Respuesta API (orientación; envelope en `Spec/api_spec.md`)
+
+- Listado paginado: cuerpo en `data` con **ítems** (array de productos resumidos), **total** o **hasMore**, y metadatos opcionales (`minPrice`, `maxPrice` del conjunto filtrado) para alimentar UI de rango.
+- **Facetas opcionales (post-MVP o misma entrega si se prioriza):** endpoint o bloque en respuesta con **conteos por categoría/material** bajo el filtro actual (evita mostrar opciones con 0 resultados salvo decisión UX de “grisado”).
+- Errores: envelope `success: false` según `Spec/api_spec.md`; `422` para parámetros fuera de rango o slugs inexistentes según política acordada en OpenAPI.
+
+#### 14.2.4 Modelo de datos (conceptual; Prisma en repo)
+
+- **Producto:** además de lo ya listado en **§6.1**, incluir **`precio`** (número, moneda del sitio), **`slug`**, relación **N:M o 1:N** con **categorías** según reglas de negocio (un ítem solo en una categoría primaria vs varias — **TODO negocio** si hoy no está decidido).
+- **Material:** entidad o tabla pivote **Material** (`id`, `slug`, `nombre visible`) asociada a producto en **N:M**.
+- **Categoría:** `slug`, `nombre`, `orden`, `activa` — ya alineado conceptualmente con **§6.1**.
+
+*(El detalle de tablas vive en migraciones Prisma; este apartado no sustituye el schema final.)*
+
+### 14.3 Reglas
+
+1. **Fuente de verdad de slugs:** backend (seed + validación); el frontend no inventa slugs que no vengan de API o de contrato versionado.
+2. **URL es estado:** al cambiar filtros o **búsqueda** (`q`), actualizar la query string (y viceversa) para que copiar URL reproduzca el mismo listado (salvo cambio de catálogo entre tanto).
+3. **Accesibilidad:** controles de filtro con etiquetas visibles y asociación `label`/`aria`; anunciar cambios de resultado (región viva o recuento en encabezado) según criterios del feature.
+4. **SEO:** página base `/tienda` indexable; combinaciones muy largas de query pueden usar `noindex` según estrategia de producto — **TODO** si marca requiere indexación de filtros.
+5. **Consistencia con `Spec/api_spec.md`:** todo endpoint nuevo documentado en OpenAPI con DTOs y códigos HTTP.
+
+### 14.4 Impacto
+
+| Área | Impacto |
+|------|---------|
+| `web/` | Ruta `/tienda`: cabecera de tienda, búsqueda (`q`), panel de filtros, rejilla, paginación, carril recomendaciones; sync `searchParams` con §14. |
+| Backend | Endpoints de listado + filtros; posible endpoint de metadatos (facetas, min/max precio). |
+| `Features/home-categorias-productos.md` | Slugs de `categoria` deben coincidir con **§14.2** al salir de MVP estático. |
+| OpenAPI | Nuevas operaciones o query params documentados. |
+
+### 14.5 Cambios (historial de este apartado)
+
+| Fecha | Versión | Motivo |
+|-------|---------|--------|
+| 2026-05-12 | 1.0 | Creación en archivo autónomo `Spec/tienda_catalogo.md`: filtros categoría, precio_min/max, material (OR); combinación AND entre ejes; paginación. |
+| 2026-05-12 | 1.1 | Texto incorporado a este SDD como **§14**; archivo `Spec/tienda_catalogo.md` eliminado. |
+| 2026-05-12 | 1.2 | §14.2: `q` opcional; bloque recomendaciones; alineación con `Features/tienda-catalogo-filtros.md` (referente UI). |

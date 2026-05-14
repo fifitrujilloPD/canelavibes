@@ -1,7 +1,18 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { HomeNavbar } from './layout/HomeNavbar'
 import { HomePage } from './pages/HomePage'
 import { MvpStubPage } from './pages/MvpStubPage'
+import { TiendaPage } from './pages/TiendaPage'
+
+function ProductoStub() {
+  const { slug } = useParams<{ slug: string }>()
+  return (
+    <MvpStubPage
+      title="Ficha de producto"
+      description={`Próximamente: detalle del producto “${slug ?? ''}” según RF-03 (Spec/produtc.md).`}
+    />
+  )
+}
 
 function App() {
   return (
@@ -10,15 +21,8 @@ function App() {
       <HomeNavbar />
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route
-          path="/tienda"
-          element={
-            <MvpStubPage
-              title="Productos"
-              description="Aquí vivirá el catálogo / tienda, alineado a categorías y API cuando existan."
-            />
-          }
-        />
+        <Route path="/tienda" element={<TiendaPage />} />
+        <Route path="/producto/:slug" element={<ProductoStub />} />
         <Route
           path="/coleccion/temporada"
           element={

@@ -64,7 +64,7 @@ Si producto prefiere continuar solo en escala de grises del system design, susti
 
 - **MVP:** datos **estáticos** en el frontend (array o constante), mismas cinco entradas de la tabla §2; imágenes placeholder en `public/` o URLs temporales hasta art direction final.
 - **Post-MVP:** consumir API Nest categorías (`slug`, `nombre`, `imagenUrl`, `orden`) según OpenAPI — sin bloquear el MVP visual.
-- **Destinos de enlace (provisional):** `#` o `/tienda` + query `?categoria=` con slug normalizado (`tops-y-sacos`, `vestidos`, `accesorios`, `vestidos-de-bano`, `coleccion-temporada`) — **confirmar** con `Spec/api_spec.md` / rutas reales antes de producción.
+- **Destinos de enlace (provisional):** `#` o `/tienda` + query `?categoria=` con slug normalizado (`tops-y-sacos`, `vestidos`, `accesorios`, `vestidos-de-bano`, `coleccion-temporada`) — **confirmar** con **`Spec/produtc.md` §14** (contrato canónico de slugs y query) y OpenAPI antes de producción.
 
 ---
 
@@ -102,3 +102,4 @@ Si producto prefiere continuar solo en escala de grises del system design, susti
 |-------|--------|
 | 2026-04-23 | Definición MVP: cinco cards, copy fijo, layout destacada + 2×2, referencia visual en `docs/references/`, acento y enlaces documentados. |
 | 2026-04-23 | Implementación en `web/src/categorias/*`: datos estáticos, integración en `App.tsx`, hover zoom en imagen + `prefers-reduced-motion`. |
+| 2026-05-12 | §6: confirmación de slugs enlazada a **`Spec/produtc.md` §14** (contrato tienda / filtros; eliminado `Spec/tienda_catalogo.md`). |
